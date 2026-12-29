@@ -1,0 +1,253 @@
+/**
+ * Core Game controller managing states, main menu, level loading, and loop.
+ */
+class Game {
+  constructor(canvas, renderer, input) {
+    this.canvas = canvas;
+    this.renderer = renderer;
+    this.input = input;
+
+    this.state = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER, VICTORY
+    this.currentLevelIndex = 0;
+
+    this.player = null;
+    this.walls = [];
+    this.machines = [];
+    this.drones = [];
+    this.particles = [];
+
+    this.menuButtons = [
+      { id: 'play_l1', label: 'PLAY LEVEL 1: THE BOILER ROOM', x: 290, y: 260, w: 380, h: 48 },
+      { id: 'play_l2', label: 'PLAY LEVEL 2: THE CLOCKWORK VAULT', x: 290, y: 325, w: 380, h: 48 }
+    ];
+
+    this.lastTime = 0;
+  }
+
+  start() {
+    this.lastTime = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+      this.lastTime = now;
+
+      this.update(dt);
+      this.render();
+      this.input.endFrame();
+
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  loadLevel(index) {
+    this.currentLevelIndex = index;
+    const data = LEVELS[index];
+
+    this.player = new Player(data.playerStart.x, data.playerStart.y);
+    this.walls = data.walls.map((w) => ({ ...w }));
+    this.machines = data.machines.map((m) => new Machine(m.x, m.y, m.repairTime));
+    this.drones = data.drones.map(
+      (d) => new PatrolDrone(d.waypoints, d.speed, d.visionRange)
+    );
+    this.particles = [];
+    this.state = 'PLAYING';
+  }
+
+  spawnSparkParticles(x, y, color = '#38bdf8', count = 10) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 40 + Math.random() * 90;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2 + Math.random() * 2.5,
+        color,
+        life: 0.4 + Math.random() * 0.3,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  update(dt) {
+    if (this.state === 'MENU') {
+      const click = this.input.consumeClick();
+      if (click) {
+        for (const btn of this.menuButtons) {
+          if (
+            click.x >= btn.x &&
+            click.x <= btn.x + btn.w &&
+            click.y >= btn.y &&
+            click.y <= btn.y + btn.h
+          ) {
+            if (btn.id === 'play_l1') this.loadLevel(0);
+            if (btn.id === 'play_l2') this.loadLevel(1);
+          }
+        }
+      }
+      if (this.input.wasPressed('Enter') || this.input.wasPressed('Space')) {
+        this.loadLevel(0);
+      }
+      return;
+    }
+
+    if (this.state === 'PLAYING') {
+      if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
+        this.state = 'PAUSED';
+        return;
+      }
+
+      this.player.update(dt, this.input, this.walls, {
+        width: this.canvas.width,
+        height: this.canvas.height
+      });
+
+      // Machine repair logic
+      const repairingInput = this.input.isDown('KeyE') || this.input.isDown('Space');
+      for (const m of this.machines) {
+        if (m.repaired) continue;
+        const dist = Math.hypot(this.player.x - m.x, this.player.y - m.y);
+        if (repairingInput && dist <= m.interactRadius) {
+          m.progress += dt;
+          if (Math.random() < 0.25) {
+            this.spawnSparkParticles(m.x, m.y, '#fbbf24', 1);
+          }
+          if (m.progress >= m.repairTime) {
+            m.progress = m.repairTime;
+            m.repaired = true;
+            this.spawnSparkParticles(m.x, m.y, '#34d399', 16);
+          }
+        } else if (m.progress > 0) {
+          m.progress = Math.max(0, m.progress - dt * 0.5);
+        }
+      }
+
+      // Drone patrol & detection
+      for (const d of this.drones) {
+        d.update(dt);
+        if (d.canDetectPlayer(this.player)) {
+          this.state = 'GAME_OVER';
+          return;
+        }
+      }
+
+      // Update particles
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+        }
+      }
+
+      // Check level completion
+      if (this.machines.every((m) => m.repaired)) {
+        if (this.currentLevelIndex + 1 < LEVELS.length) {
+          this.state = 'LEVEL_COMPLETE';
+        } else {
+          this.state = 'VICTORY';
+        }
+      }
+      return;
+    }
+
+    if (this.state === 'PAUSED') {
+      if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
+        this.state = 'PLAYING';
+      } else if (this.input.wasPressed('KeyM')) {
+        this.state = 'MENU';
+      }
+      return;
+    }
+
+    if (this.state === 'LEVEL_COMPLETE') {
+      if (this.input.wasPressed('Enter') || this.input.wasPressed('Space')) {
+        this.loadLevel(this.currentLevelIndex + 1);
+      }
+      return;
+    }
+
+    if (this.state === 'GAME_OVER') {
+      if (this.input.wasPressed('KeyR') || this.input.wasPressed('Space')) {
+        this.loadLevel(this.currentLevelIndex);
+      } else if (this.input.wasPressed('KeyM')) {
+        this.state = 'MENU';
+      }
+      return;
+    }
+
+    if (this.state === 'VICTORY') {
+      if (this.input.wasPressed('Enter') || this.input.wasPressed('Space') || this.input.wasPressed('KeyM')) {
+        this.state = 'MENU';
+      }
+    }
+  }
+
+  render() {
+    if (this.state === 'MENU') {
+      const mx = this.input.mouse.x;
+      const my = this.input.mouse.y;
+      let hoveredId = null;
+      for (const btn of this.menuButtons) {
+        if (mx >= btn.x && mx <= btn.x + btn.w && my >= btn.y && my <= btn.y + btn.h) {
+          hoveredId = btn.id;
+          break;
+        }
+      }
+      this.renderer.drawMainMenu(this.menuButtons, hoveredId);
+      return;
+    }
+
+    // Draw active level
+    this.renderer.clear('#111622');
+    this.renderer.drawBlueprintGrid(40);
+    this.renderer.drawWalls(this.walls);
+    this.renderer.drawMachines(this.machines, this.player);
+    this.renderer.drawDrones(this.drones);
+    this.renderer.drawPlayer(this.player);
+    this.renderer.drawParticles(this.particles);
+
+    const repairedCount = this.machines.filter((m) => m.repaired).length;
+    this.renderer.drawHUD(
+      this.currentLevelIndex,
+      LEVELS.length,
+      LEVELS[this.currentLevelIndex].name,
+      repairedCount,
+      this.machines.length,
+      this.player
+    );
+
+    if (this.state === 'PAUSED') {
+      this.renderer.drawOverlay(
+        'PAUSED',
+        'Take a breath, mechanic.',
+        'Press [ESC] to Resume  |  Press [M] for Main Menu',
+        '#38bdf8'
+      );
+    } else if (this.state === 'LEVEL_COMPLETE') {
+      this.renderer.drawOverlay(
+        'LEVEL COMPLETE',
+        `${LEVELS[this.currentLevelIndex].name} is back online.`,
+        'Press [SPACE] or [ENTER] for Level 2',
+        '#34d399'
+      );
+    } else if (this.state === 'GAME_OVER') {
+      this.renderer.drawOverlay(
+        'DETECTED!',
+        'A security drone spotted or heard you.',
+        'Press [R] or [SPACE] to Retry  |  Press [M] for Main Menu',
+        '#ef4444'
+      );
+    } else if (this.state === 'VICTORY') {
+      this.renderer.drawOverlay(
+        'ALL SYSTEMS RESTORED',
+        'You repaired both facilities without getting caught!',
+        'Press [SPACE] or [M] to Return to Main Menu',
+        '#34d399'
+      );
+    }
+  }
+}

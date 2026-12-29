@@ -1,0 +1,140 @@
+/**
+ * Game entities: Player, PatrolDrone, Machine, and Particle.
+ */
+
+function resolveCircleWallCollision(entity, walls) {
+  for (const w of walls) {
+    const closestX = Math.max(w.x, Math.min(entity.x, w.x + w.w));
+    const closestY = Math.max(w.y, Math.min(entity.y, w.y + w.h));
+    const dx = entity.x - closestX;
+    const dy = entity.y - closestY;
+    const distSq = dx * dx + dy * dy;
+
+    if (distSq < entity.radius * entity.radius) {
+      const dist = Math.sqrt(distSq) || 0.001;
+      const overlap = entity.radius - dist;
+      entity.x += (dx / dist) * overlap;
+      entity.y += (dy / dist) * overlap;
+    }
+  }
+}
+
+class Player {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = 14;
+    this.angle = 0;
+    this.normalSpeed = 190;
+    this.sneakSpeed = 105;
+    this.sneaking = false;
+    this.noiseRadius = 0;
+  }
+
+  update(dt, input, walls, bounds) {
+    let dx = 0;
+    let dy = 0;
+
+    if (input.isDown('KeyW') || input.isDown('ArrowUp')) dy -= 1;
+    if (input.isDown('KeyS') || input.isDown('ArrowDown')) dy += 1;
+    if (input.isDown('KeyA') || input.isDown('ArrowLeft')) dx -= 1;
+    if (input.isDown('KeyD') || input.isDown('ArrowRight')) dx += 1;
+
+    this.sneaking = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
+    const moving = dx !== 0 || dy !== 0;
+
+    if (moving) {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+      const speed = this.sneaking ? this.sneakSpeed : this.normalSpeed;
+      this.x += dx * speed * dt;
+      this.y += dy * speed * dt;
+      this.angle = Math.atan2(dy, dx);
+      this.noiseRadius = this.sneaking ? 32 : 85;
+    } else {
+      this.noiseRadius = 0;
+    }
+
+    resolveCircleWallCollision(this, walls);
+
+    // Keep inside arena bounds (accounting for 44px top HUD)
+    this.x = Math.max(this.radius + 8, Math.min(bounds.width - this.radius - 8, this.x));
+    this.y = Math.max(44 + this.radius + 8, Math.min(bounds.height - this.radius - 8, this.y));
+  }
+}
+
+class Machine {
+  constructor(x, y, repairTime = 2.0) {
+    this.x = x;
+    this.y = y;
+    this.size = 34;
+    this.interactRadius = 46;
+    this.repairTime = repairTime;
+    this.progress = 0;
+    this.repaired = false;
+  }
+}
+
+class PatrolDrone {
+  constructor(waypoints, speed = 95, visionRange = 165) {
+    this.waypoints = waypoints;
+    this.currentWaypoint = 0;
+    this.x = waypoints[0].x;
+    this.y = waypoints[0].y;
+    this.radius = 15;
+    this.speed = speed;
+    this.visionRange = visionRange;
+    this.visionHalfAngle = Math.PI / 5; // 36 deg half-angle (72 deg cone)
+    this.angle = 0;
+    this.alerted = false;
+  }
+
+  update(dt) {
+    if (this.waypoints.length < 2) return;
+
+    const target = this.waypoints[this.currentWaypoint];
+    const dx = target.x - this.x;
+    const dy = target.y - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 4) {
+      this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+    } else {
+      this.angle = Math.atan2(dy, dx);
+      this.x += (dx / dist) * this.speed * dt;
+      this.y += (dy / dist) * this.speed * dt;
+    }
+  }
+
+  canDetectPlayer(player) {
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Direct contact or hearing noise
+    if (dist <= this.radius + player.radius) {
+      this.alerted = true;
+      return true;
+    }
+    if (player.noiseRadius > 0 && dist <= player.noiseRadius + 10) {
+      this.alerted = true;
+      return true;
+    }
+
+    // Vision cone check
+    if (dist <= this.visionRange) {
+      const angleToPlayer = Math.atan2(dy, dx);
+      let diff = angleToPlayer - this.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) <= this.visionHalfAngle) {
+        this.alerted = true;
+        return true;
+      }
+    }
+
+    this.alerted = false;
+    return false;
+  }
+}

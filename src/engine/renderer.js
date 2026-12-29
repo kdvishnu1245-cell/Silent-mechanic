@@ -1,0 +1,290 @@
+/**
+ * Renderer handles all 2D canvas drawing for menus, levels, entities, and HUD.
+ */
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.width = canvas.width;
+    this.height = canvas.height;
+  }
+
+  clear(color = '#111622') {
+    this.ctx.fillStyle = color;
+    this.ctx.fillRect(0, 0, this.width, this.height);
+  }
+
+  drawBlueprintGrid(spacing = 40) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= this.width; x += spacing) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, this.height);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= this.height; y += spacing) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.width, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawWalls(walls) {
+    const ctx = this.ctx;
+    ctx.save();
+    for (const w of walls) {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+
+      // Subtle hazard/rivet accent
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(w.x + 4, w.y + 4, w.w - 8, 4);
+    }
+    ctx.restore();
+  }
+
+  drawMachines(machines, player) {
+    const ctx = this.ctx;
+    for (const m of machines) {
+      ctx.save();
+      const pulse = m.repaired ? 0 : (Math.sin(performance.now() * 0.006) * 0.5 + 0.5);
+
+      // Machine base
+      ctx.fillStyle = m.repaired ? '#064e3b' : '#3b1d1d';
+      ctx.strokeStyle = m.repaired ? '#10b981' : `rgba(245, 158, 11, ${0.5 + pulse * 0.5})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(m.x - m.size / 2, m.y - m.size / 2, m.size, m.size, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gear/core icon inside
+      ctx.fillStyle = m.repaired ? '#34d399' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.size * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Repair progress bar
+      if (!m.repaired && m.progress > 0) {
+        const barW = 46;
+        const barH = 6;
+        const bx = m.x - barW / 2;
+        const by = m.y - m.size / 2 - 14;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(bx, by, barW, barH);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(bx, by, barW * (m.progress / m.repairTime), barH);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, barW, barH);
+      }
+
+      // Interaction prompt
+      if (!m.repaired && player) {
+        const dist = Math.hypot(player.x - m.x, player.y - m.y);
+        if (dist <= m.interactRadius) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 11px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('HOLD [E] / [SPACE] TO REPAIR', m.x, m.y + m.size / 2 + 16);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  drawDrones(drones) {
+    const ctx = this.ctx;
+    for (const d of drones) {
+      ctx.save();
+
+      // Vision cone
+      ctx.fillStyle = d.alerted ? 'rgba(239, 68, 68, 0.24)' : 'rgba(245, 158, 11, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.arc(d.x, d.y, d.visionRange, d.angle - d.visionHalfAngle, d.angle + d.visionHalfAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Drone body
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.angle);
+      ctx.fillStyle = d.alerted ? '#ef4444' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, 0, d.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Direction visor
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(4, -5, 8, 10);
+
+      ctx.restore();
+    }
+  }
+
+  drawPlayer(player) {
+    const ctx = this.ctx;
+    ctx.save();
+
+    // Noise ring
+    if (player.noiseRadius > 2) {
+      ctx.strokeStyle = player.sneaking
+        ? 'rgba(56, 189, 248, 0.25)'
+        : 'rgba(248, 113, 113, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.noiseRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Player body
+    ctx.fillStyle = player.sneaking ? '#38bdf8' : '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Wrench / facing indicator
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(
+      player.x + Math.cos(player.angle) * (player.radius * 0.55),
+      player.y + Math.sin(player.angle) * (player.radius * 0.55),
+      4,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  drawParticles(particles) {
+    const ctx = this.ctx;
+    ctx.save();
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawHUD(levelIndex, totalLevels, levelName, repairedCount, totalMachines, player) {
+    const ctx = this.ctx;
+    ctx.save();
+
+    // Top bar background
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(0, 0, this.width, 44);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 44);
+    ctx.lineTo(this.width, 44);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`LEVEL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 18, 27);
+
+    // Machines repaired
+    ctx.fillStyle = repairedCount === totalMachines ? '#34d399' : '#fbbf24';
+    ctx.textAlign = 'center';
+    ctx.fillText(`MACHINES REPAIRED: ${repairedCount} / ${totalMachines}`, this.width / 2, 27);
+
+    // Stealth status
+    ctx.textAlign = 'right';
+    ctx.fillStyle = player.sneaking ? '#38bdf8' : '#94a3b8';
+    ctx.font = '13px Segoe UI, sans-serif';
+    ctx.fillText(
+      player.sneaking ? 'MODE: SILENT [SHIFT]' : 'MODE: NORMAL (HOLD SHIFT TO SNEAK)',
+      this.width - 18,
+      27
+    );
+
+    ctx.restore();
+  }
+
+  drawMainMenu(buttons, hoveredButtonId) {
+    const ctx = this.ctx;
+    this.clear('#0b101b');
+    this.drawBlueprintGrid(40);
+
+    ctx.save();
+    // Title
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 52px Segoe UI, sans-serif';
+    ctx.fillText('SILENT MECHANIC', this.width / 2, 165);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '16px Segoe UI, sans-serif';
+    ctx.fillText('Repair the machinery. Stay unseen. Keep it quiet.', this.width / 2, 205);
+
+    // Buttons
+    for (const btn of buttons) {
+      const hovered = btn.id === hoveredButtonId;
+      ctx.fillStyle = hovered ? '#1e3a5f' : '#162032';
+      ctx.strokeStyle = hovered ? '#38bdf8' : '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = hovered ? '#ffffff' : '#cbd5e1';
+      ctx.font = 'bold 18px Segoe UI, sans-serif';
+      ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2 + 6);
+    }
+
+    // Controls footer
+    ctx.fillStyle = '#64748b';
+    ctx.font = '13px Segoe UI, sans-serif';
+    ctx.fillText(
+      'Controls: WASD / Arrows to Move  |  Hold SHIFT to Sneak  |  Hold E or SPACE to Repair  |  ESC to Pause',
+      this.width / 2,
+      this.height - 40
+    );
+    ctx.restore();
+  }
+
+  drawOverlay(title, subtitle, promptText, accentColor = '#38bdf8') {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.78)';
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accentColor;
+    ctx.font = 'bold 42px Segoe UI, sans-serif';
+    ctx.fillText(title, this.width / 2, this.height / 2 - 40);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '18px Segoe UI, sans-serif';
+    ctx.fillText(subtitle, this.width / 2, this.height / 2 + 8);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '15px Segoe UI, sans-serif';
+    ctx.fillText(promptText, this.width / 2, this.height / 2 + 56);
+    ctx.restore();
+  }
+}
