@@ -333,12 +333,12 @@ class Renderer {
     ctx.restore();
   }
 
-  drawHUD(levelIndex, totalLevels, levelName, repairedCount, totalMachines, player) {
+  drawHUD(levelIndex, totalLevels, levelName, repairedCount, totalMachines, player, machines = []) {
     const ctx = this.ctx;
     ctx.save();
 
     // Top bar background
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
     ctx.fillRect(0, 0, this.width, 44);
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 1;
@@ -348,22 +348,53 @@ class Renderer {
     ctx.stroke();
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`LEVEL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 18, 27);
+    ctx.fillText(`LVL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 14, 27);
 
-    // Machines repaired
+    // Overall objective + individual machine progress bars
+    const centerX = this.width / 2;
     ctx.fillStyle = repairedCount === totalMachines ? '#34d399' : '#fbbf24';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`MACHINES REPAIRED: ${repairedCount} / ${totalMachines}`, this.width / 2, 27);
+    ctx.fillText(`OBJECTIVE: ${repairedCount}/${totalMachines} REPAIRED`, centerX, 15);
+
+    if (machines.length > 0) {
+      const slotW = 86;
+      const gap = 8;
+      const totalW = machines.length * slotW + (machines.length - 1) * gap;
+      let startX = centerX - totalW / 2;
+
+      for (let i = 0; i < machines.length; i++) {
+        const m = machines[i];
+        const pct = m.repaired ? 100 : Math.round((m.progress / m.repairTime) * 100);
+        const label = m.label ? m.label.split(' ')[0].toUpperCase() : `M${i + 1}`;
+
+        // Mini progress bar
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(startX, 22, slotW, 14);
+        ctx.fillStyle = m.repaired ? '#10b981' : '#38bdf8';
+        ctx.fillRect(startX, 22, slotW * (pct / 100), 14);
+        ctx.strokeStyle = m.repaired ? '#34d399' : '#475569';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(startX, 22, slotW, 14);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 9px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${label} ${pct}%`, startX + slotW / 2, 32);
+
+        startX += slotW + gap;
+      }
+    }
 
     // Stealth status
     ctx.textAlign = 'right';
     ctx.fillStyle = player.sneaking ? '#38bdf8' : '#94a3b8';
-    ctx.font = '13px Segoe UI, sans-serif';
+    ctx.font = '12px Segoe UI, sans-serif';
     ctx.fillText(
-      player.sneaking ? 'MODE: SILENT [SHIFT]' : 'MODE: NORMAL (HOLD SHIFT TO SNEAK)',
-      this.width - 18,
+      player.sneaking ? 'SILENT [SHIFT]' : 'NORMAL (SHIFT: SNEAK)',
+      this.width - 14,
       27
     );
 

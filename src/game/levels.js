@@ -11,7 +11,6 @@ const LEVELS = [
       { x: 50, y: 480, w: 140, h: 80, type: 'walkway' },
       { x: 250, y: 90, w: 160, h: 450, type: 'walkway' },
       { x: 90, y: 100, w: 80, h: 80, type: 'pad' },
-      { x: 520, y: 250, w: 80, h: 80, type: 'pad' },
       { x: 800, y: 450, w: 80, h: 80, type: 'pad' }
     ],
     walls: [
@@ -32,9 +31,8 @@ const LEVELS = [
       { x: 810, y: 210, w: 54, h: 54, type: 'boiler' }
     ],
     machines: [
-      { x: 130, y: 140, repairTime: 1.8 },
-      { x: 560, y: 290, repairTime: 2.0 },
-      { x: 840, y: 490, repairTime: 2.2 }
+      { x: 130, y: 140, repairTime: 2.0, label: 'Boiler Valve' },
+      { x: 840, y: 490, repairTime: 2.2, label: 'Turbine Core' }
     ],
     drones: [
       {

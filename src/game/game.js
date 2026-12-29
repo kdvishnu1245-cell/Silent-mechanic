@@ -49,7 +49,11 @@ class Game {
     this.floorZones = (data.floorZones || []).map((z) => ({ ...z }));
     this.walls = data.walls.map((w) => ({ ...w }));
     this.obstacles = (data.obstacles || []).map((o) => ({ ...o }));
-    this.machines = data.machines.map((m) => new Machine(m.x, m.y, m.repairTime));
+    this.machines = data.machines.map((m) => {
+      const machine = new Machine(m.x, m.y, m.repairTime);
+      machine.label = m.label || null;
+      return machine;
+    });
     this.drones = data.drones.map(
       (d) => new PatrolDrone(d.waypoints, d.speed, d.visionRange)
     );
@@ -226,7 +230,8 @@ class Game {
       LEVELS[this.currentLevelIndex].name,
       repairedCount,
       this.machines.length,
-      this.player
+      this.player,
+      this.machines
     );
 
     if (this.state === 'PAUSED') {
