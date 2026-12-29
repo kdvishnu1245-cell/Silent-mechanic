@@ -161,7 +161,8 @@ class Renderer {
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 10px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${pct}%`, m.x, by - 4);
+        const stageText = m.stages > 1 ? `S${m.currentStage + 1}/${m.stages} ` : '';
+        ctx.fillText(`${stageText}${pct}%`, m.x, by - 4);
       }
 
       // Interaction range ring & prompt when close enough
@@ -476,12 +477,13 @@ class Renderer {
     ctx.textAlign = 'left';
     ctx.fillText(`LVL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 14, 27);
 
-    // Overall objective + individual machine progress bars
+    // Overall objective + completed/remaining + individual machine progress bars
     const centerX = this.width / 2;
-    ctx.fillStyle = repairedCount === totalMachines ? '#34d399' : '#fbbf24';
+    const remaining = totalMachines - repairedCount;
+    ctx.fillStyle = remaining === 0 ? '#34d399' : '#fbbf24';
     ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`OBJECTIVE: ${repairedCount}/${totalMachines} REPAIRED`, centerX, 15);
+    ctx.fillText(`COMPLETED: ${repairedCount}  |  REMAINING: ${remaining}`, centerX, 15);
 
     if (machines.length > 0) {
       const slotW = 86;

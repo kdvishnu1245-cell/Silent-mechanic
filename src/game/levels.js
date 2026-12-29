@@ -112,9 +112,9 @@ const LEVELS = [
       { x: 800, y: 175, w: 48, h: 48 }
     ],
     machines: [
-      { x: 290, y: 120, repairTime: 2.0, label: 'North Gear' },
-      { x: 290, y: 500, repairTime: 2.4, label: 'South Dynamo' },
-      { x: 840, y: 300, repairTime: 2.8, label: 'Vault Core' }
+      { x: 290, y: 120, repairTime: 1.2, stages: 2, label: 'North Gear' },
+      { x: 290, y: 500, repairTime: 1.4, stages: 2, label: 'South Dynamo' },
+      { x: 840, y: 300, repairTime: 1.2, stages: 3, label: 'Vault Core' }
     ],
     cameras: [
       { x: 380, y: 180, baseAngle: Math.PI * 0.75, sweepRange: Math.PI * 0.5, sweepSpeed: 1.2, visionRange: 160 },

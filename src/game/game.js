@@ -56,7 +56,7 @@ class Game {
     this.obstacles = (data.obstacles || []).map((o) => ({ ...o }));
     this.hidingSpots = (data.hidingSpots || []).map((s) => ({ ...s }));
     this.machines = data.machines.map((m) => {
-      const machine = new Machine(m.x, m.y, m.repairTime);
+      const machine = new Machine(m.x, m.y, m.repairTime, m.stages || 1);
       machine.label = m.label || null;
       return machine;
     });
@@ -167,9 +167,15 @@ class Game {
             this.spawnSparkParticles(m.x, m.y, '#fbbf24', 1);
           }
           if (m.progress >= m.repairTime) {
-            m.progress = m.repairTime;
-            m.repaired = true;
-            this.spawnSparkParticles(m.x, m.y, '#34d399', 16);
+            m.currentStage += 1;
+            if (m.currentStage >= m.stages) {
+              m.progress = m.repairTime;
+              m.repaired = true;
+              this.spawnSparkParticles(m.x, m.y, '#34d399', 16);
+            } else {
+              m.progress = 0;
+              this.spawnSparkParticles(m.x, m.y, '#38bdf8', 10);
+            }
           }
         } else if (m.progress > 0) {
           m.progress = Math.max(0, m.progress - dt * 0.5);

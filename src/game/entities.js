@@ -131,12 +131,14 @@ class Player {
 }
 
 class Machine {
-  constructor(x, y, repairTime = 2.0) {
+  constructor(x, y, repairTime = 2.0, stages = 1) {
     this.x = x;
     this.y = y;
     this.size = 34;
     this.interactRadius = 46;
     this.repairTime = repairTime;
+    this.stages = stages;
+    this.currentStage = 0;
     this.progress = 0;
     this.repaired = false;
   }
