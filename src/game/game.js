@@ -6,6 +6,7 @@ class Game {
     this.canvas = canvas;
     this.renderer = renderer;
     this.input = input;
+    this.audio = new AudioManager();
 
     this.state = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER, VICTORY
     this.currentLevelIndex = 0;
@@ -49,6 +50,7 @@ class Game {
   }
 
   loadLevel(index) {
+    this.audio.startMusic();
     this.currentLevelIndex = index;
     if (index === 0) {
       this.score = 0;
@@ -86,6 +88,7 @@ class Game {
     this.alarm.x = x;
     this.alarm.y = y;
     this.alarm.timer = 5.0;
+    this.audio.playAlert();
 
     // Alert nearby workers to investigate the alarm location
     for (const d of this.drones) {
@@ -171,6 +174,9 @@ class Game {
         if (repairingInput && dist <= m.interactRadius && !this.player.isRepairing) {
           this.player.isRepairing = true;
           m.progress += dt;
+          if (Math.random() < 0.12) {
+            this.audio.playRepairTick();
+          }
           if (Math.random() < 0.25) {
             this.spawnSparkParticles(m.x, m.y, '#fbbf24', 1);
           }
@@ -180,10 +186,12 @@ class Game {
               m.progress = m.repairTime;
               m.repaired = true;
               this.score += 300;
+              this.audio.playMachineRepaired();
               this.spawnSparkParticles(m.x, m.y, '#34d399', 16);
             } else {
               m.progress = 0;
               this.score += 150;
+              this.audio.playStageComplete();
               this.spawnSparkParticles(m.x, m.y, '#38bdf8', 10);
             }
           }

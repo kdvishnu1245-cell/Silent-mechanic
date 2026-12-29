@@ -137,11 +137,22 @@ class Renderer {
       ctx.fill();
       ctx.stroke();
 
-      // Gear/core icon inside
+      // Animated gear/core icon inside
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      const gearAngle = m.repaired
+        ? performance.now() * 0.003
+        : Math.sin(performance.now() * 0.01) * 0.12;
+      ctx.rotate(gearAngle);
       ctx.fillStyle = m.repaired ? '#34d399' : '#f59e0b';
+      for (let t = 0; t < 4; t++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-m.size * 0.28, -2, m.size * 0.56, 4);
+      }
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.size * 0.22, 0, Math.PI * 2);
+      ctx.arc(0, 0, m.size * 0.18, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
       // Repair progress bar + percentage
       if (!m.repaired && m.progress > 0) {
