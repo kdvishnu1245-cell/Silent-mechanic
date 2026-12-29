@@ -212,6 +212,40 @@ class Renderer {
       ctx.fillRect(4, -5, 8, 10);
 
       ctx.restore();
+
+      // Warning indicator when worker notices the mechanic
+      if (d.alertLevel > 0) {
+        ctx.save();
+        const warnY = d.y - d.radius - 16;
+        const pulse = 1 + Math.sin(performance.now() * 0.02) * 0.12;
+        const warnColor = d.alertLevel > 0.6 ? '#ef4444' : '#f59e0b';
+
+        // Exclamation badge
+        ctx.translate(d.x, warnY);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = warnColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 0, 1);
+
+        // Suspicion bar below badge
+        const barW = 28;
+        const barH = 4;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-barW / 2, 12, barW, barH);
+        ctx.fillStyle = warnColor;
+        ctx.fillRect(-barW / 2, 12, barW * d.alertLevel, barH);
+        ctx.restore();
+      }
     }
   }
 

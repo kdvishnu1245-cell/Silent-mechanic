@@ -119,6 +119,7 @@ class PatrolDrone {
     this.visionHalfAngle = Math.PI / 5; // 36 deg half-angle (72 deg cone)
     this.angle = 0;
     this.alerted = false;
+    this.alertLevel = 0; // 0 to 1 suspicion meter
   }
 
   update(dt) {
@@ -138,19 +139,21 @@ class PatrolDrone {
     }
   }
 
-  canDetectPlayer(player) {
+  canDetectPlayer(player, dt = 0.016) {
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy);
 
+    let noticed = false;
+
     // Direct contact or hearing noise
     if (dist <= this.radius + player.radius) {
       this.alerted = true;
+      this.alertLevel = 1;
       return true;
     }
     if (player.noiseRadius > 0 && dist <= player.noiseRadius + 10) {
-      this.alerted = true;
-      return true;
+      noticed = true;
     }
 
     // Vision cone check
@@ -160,12 +163,17 @@ class PatrolDrone {
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       if (Math.abs(diff) <= this.visionHalfAngle) {
-        this.alerted = true;
-        return true;
+        noticed = true;
       }
     }
 
-    this.alerted = false;
-    return false;
+    this.alerted = noticed;
+    if (noticed) {
+      this.alertLevel = Math.min(1, this.alertLevel + dt * 1.8);
+    } else {
+      this.alertLevel = Math.max(0, this.alertLevel - dt * 0.8);
+    }
+
+    return this.alertLevel >= 1;
   }
 }

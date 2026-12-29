@@ -129,10 +129,10 @@ class Game {
         }
       }
 
-      // Drone patrol & detection
+      // Worker/drone patrol & detection
       for (const d of this.drones) {
         d.update(dt);
-        if (d.canDetectPlayer(this.player)) {
+        if (d.canDetectPlayer(this.player, dt)) {
           this.state = 'GAME_OVER';
           return;
         }
