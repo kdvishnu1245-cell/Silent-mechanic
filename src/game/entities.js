@@ -115,27 +115,51 @@ class PatrolDrone {
     this.y = waypoints[0].y;
     this.radius = 15;
     this.speed = speed;
+    this.chaseSpeed = speed * 1.35;
     this.visionRange = visionRange;
     this.visionHalfAngle = Math.PI / 5; // 36 deg half-angle (72 deg cone)
     this.angle = 0;
     this.alerted = false;
     this.alertLevel = 0; // 0 to 1 suspicion meter
+    this.state = 'PATROL'; // PATROL, CHASE, RETURN
   }
 
-  update(dt) {
-    if (this.waypoints.length < 2) return;
+  update(dt, player = null, walls = []) {
+    if (this.state === 'CHASE' && player) {
+      const dx = player.x - this.x;
+      const dy = player.y - this.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 2) {
+        this.angle = Math.atan2(dy, dx);
+        this.x += (dx / dist) * this.chaseSpeed * dt;
+        this.y += (dy / dist) * this.chaseSpeed * dt;
+        resolveCircleWallCollision(this, walls);
+      }
+      if (!this.alerted && this.alertLevel <= 0) {
+        this.state = 'RETURN';
+      }
+      return;
+    }
+
+    if (this.waypoints.length === 0) return;
 
     const target = this.waypoints[this.currentWaypoint];
     const dx = target.x - this.x;
     const dy = target.y - this.y;
     const dist = Math.hypot(dx, dy);
 
-    if (dist < 4) {
-      this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+    if (dist < 6) {
+      if (this.state === 'RETURN') {
+        this.state = 'PATROL';
+      }
+      if (this.waypoints.length > 1) {
+        this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+      }
     } else {
       this.angle = Math.atan2(dy, dx);
       this.x += (dx / dist) * this.speed * dt;
       this.y += (dy / dist) * this.speed * dt;
+      resolveCircleWallCollision(this, walls);
     }
   }
 
@@ -170,10 +194,13 @@ class PatrolDrone {
     this.alerted = noticed;
     if (noticed) {
       this.alertLevel = Math.min(1, this.alertLevel + dt * 1.8);
+      if (this.alertLevel >= 0.35) {
+        this.state = 'CHASE';
+      }
     } else {
       this.alertLevel = Math.max(0, this.alertLevel - dt * 0.8);
     }
 
-    return this.alertLevel >= 1;
+    return dist <= this.radius + player.radius;
   }
 }

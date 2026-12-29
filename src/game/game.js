@@ -130,8 +130,9 @@ class Game {
       }
 
       // Worker/drone patrol & detection
+      const solidWalls = [...this.walls, ...this.obstacles];
       for (const d of this.drones) {
-        d.update(dt);
+        d.update(dt, this.player, solidWalls);
         if (d.canDetectPlayer(this.player, dt)) {
           this.state = 'GAME_OVER';
           return;
