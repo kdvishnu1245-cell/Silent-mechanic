@@ -117,16 +117,16 @@ const LEVELS = [
       { x: 840, y: 300, repairTime: 1.2, stages: 3, label: 'Vault Core' }
     ],
     cameras: [
-      { x: 380, y: 180, baseAngle: Math.PI * 0.75, sweepRange: Math.PI * 0.5, sweepSpeed: 1.2, visionRange: 160 },
-      { x: 680, y: 345, baseAngle: 0, sweepRange: Math.PI * 0.6, sweepSpeed: 1.35, visionRange: 175 }
+      { x: 380, y: 180, baseAngle: Math.PI * 0.75, sweepRange: Math.PI * 0.5, sweepSpeed: 1.05, visionRange: 155 },
+      { x: 680, y: 345, baseAngle: 0, sweepRange: Math.PI * 0.55, sweepSpeed: 1.15, visionRange: 165 }
     ],
     hazardZones: [
       { x: 420, y: 215, w: 120, h: 36, label: 'HIGH VOLTAGE' },
       { x: 420, y: 345, w: 120, h: 36, label: 'STEAM VENT' }
     ],
     movingMachinery: [
-      { x: 605, y: 120, w: 46, h: 46, endX: 605, endY: 250, speed: 95 },
-      { x: 750, y: 240, w: 44, h: 44, endX: 750, endY: 340, speed: 85 }
+      { x: 605, y: 120, w: 46, h: 46, endX: 605, endY: 250, speed: 80 },
+      { x: 750, y: 240, w: 44, h: 44, endX: 750, endY: 340, speed: 75 }
     ],
     drones: [
       {
@@ -134,16 +134,16 @@ const LEVELS = [
           { x: 290, y: 240 },
           { x: 290, y: 370 }
         ],
-        speed: 115,
-        visionRange: 155
+        speed: 105,
+        visionRange: 150
       },
       {
         waypoints: [
           { x: 610, y: 120 },
           { x: 610, y: 500 }
         ],
-        speed: 125,
-        visionRange: 170
+        speed: 115,
+        visionRange: 160
       },
       {
         waypoints: [
@@ -152,8 +152,8 @@ const LEVELS = [
           { x: 880, y: 500 },
           { x: 760, y: 500 }
         ],
-        speed: 130,
-        visionRange: 175
+        speed: 120,
+        visionRange: 165
       }
     ]
   }
