@@ -70,10 +70,9 @@ const LEVELS = [
       { x: 370, y: 255, w: 220, h: 90, type: 'walkway' },
       { x: 590, y: 90, w: 120, h: 460, type: 'walkway' },
       { x: 710, y: 120, w: 200, h: 380, type: 'walkway' },
-      // Machine pads
+      // Machine pads (3 machines)
       { x: 250, y: 80, w: 80, h: 80, type: 'pad' },
       { x: 250, y: 460, w: 80, h: 80, type: 'pad' },
-      { x: 440, y: 260, w: 80, h: 80, type: 'pad' },
       { x: 800, y: 260, w: 80, h: 80, type: 'pad' }
     ],
     walls: [
@@ -100,9 +99,8 @@ const LEVELS = [
     ],
     machines: [
       { x: 290, y: 120, repairTime: 2.0, label: 'North Gear' },
-      { x: 290, y: 500, repairTime: 2.0, label: 'South Dynamo' },
-      { x: 480, y: 300, repairTime: 2.4, label: 'Central Relay' },
-      { x: 840, y: 300, repairTime: 2.5, label: 'Vault Core' }
+      { x: 290, y: 500, repairTime: 2.4, label: 'South Dynamo' },
+      { x: 840, y: 300, repairTime: 2.8, label: 'Vault Core' }
     ],
     drones: [
       {
