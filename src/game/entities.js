@@ -156,7 +156,9 @@ class PatrolDrone {
     this.angle = 0;
     this.alerted = false;
     this.alertLevel = 0; // 0 to 1 suspicion meter
-    this.state = 'PATROL'; // PATROL, CHASE, RETURN
+    this.state = 'PATROL'; // PATROL, INVESTIGATE, CHASE, RETURN
+    this.suspiciousTarget = null;
+    this.investigateTimer = 0;
   }
 
   update(dt, player = null, walls = []) {
@@ -172,6 +174,26 @@ class PatrolDrone {
       }
       if (!this.alerted && this.alertLevel <= 0) {
         this.state = 'RETURN';
+      }
+      return;
+    }
+
+    if (this.state === 'INVESTIGATE' && this.suspiciousTarget) {
+      const dx = this.suspiciousTarget.x - this.x;
+      const dy = this.suspiciousTarget.y - this.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 10) {
+        this.angle = Math.atan2(dy, dx);
+        this.x += (dx / dist) * (this.speed * 1.1) * dt;
+        this.y += (dy / dist) * (this.speed * 1.1) * dt;
+        resolveCircleWallCollision(this, walls);
+      } else {
+        this.investigateTimer -= dt;
+        this.angle += dt * 1.8; // Look around
+        if (this.investigateTimer <= 0) {
+          this.suspiciousTarget = null;
+          this.state = 'RETURN';
+        }
       }
       return;
     }
@@ -229,8 +251,12 @@ class PatrolDrone {
     this.alerted = noticed;
     if (noticed) {
       this.alertLevel = Math.min(1, this.alertLevel + dt * 1.8);
+      this.suspiciousTarget = { x: player.x, y: player.y };
+      this.investigateTimer = 1.5;
       if (this.alertLevel >= 0.35) {
         this.state = 'CHASE';
+      } else if (this.state !== 'CHASE') {
+        this.state = 'INVESTIGATE';
       }
     } else {
       this.alertLevel = Math.max(0, this.alertLevel - dt * 0.8);
