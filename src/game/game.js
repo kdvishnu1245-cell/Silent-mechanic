@@ -19,6 +19,7 @@ class Game {
     this.cameras = [];
     this.hazardZones = [];
     this.movingMachinery = [];
+    this.alarm = { active: false, x: 0, y: 0, timer: 0, radius: 360 };
     this.particles = [];
 
     this.menuButtons = [
@@ -67,8 +68,26 @@ class Game {
     this.movingMachinery = (data.movingMachinery || []).map(
       (m) => new MovingMachinery(m.x, m.y, m.w, m.h, m.endX, m.endY, m.speed)
     );
+    this.alarm = { active: false, x: 0, y: 0, timer: 0, radius: 360 };
     this.particles = [];
     this.state = 'PLAYING';
+  }
+
+  triggerAlarm(x, y) {
+    this.alarm.active = true;
+    this.alarm.x = x;
+    this.alarm.y = y;
+    this.alarm.timer = 5.0;
+
+    // Alert nearby workers to investigate the alarm location
+    for (const d of this.drones) {
+      const dist = Math.hypot(d.x - x, d.y - y);
+      if (dist <= this.alarm.radius && d.state !== 'CHASE') {
+        d.suspiciousTarget = { x, y };
+        d.investigateTimer = 2.5;
+        d.state = 'INVESTIGATE';
+      }
+    }
   }
 
   spawnSparkParticles(x, y, color = '#38bdf8', count = 10) {
@@ -151,14 +170,23 @@ class Game {
           this.state = 'GAME_OVER';
           return;
         }
+        if (d.alertLevel >= 0.35 && !this.alarm.active) {
+          this.triggerAlarm(this.player.x, this.player.y);
+        }
       }
 
-      // Rotating security cameras
+      // Rotating security cameras (trigger alarm on detection)
       for (const c of this.cameras) {
         c.update(dt);
         if (c.canDetectPlayer(this.player, solidWalls)) {
-          this.state = 'GAME_OVER';
-          return;
+          this.triggerAlarm(this.player.x, this.player.y);
+        }
+      }
+
+      if (this.alarm.active) {
+        this.alarm.timer -= dt;
+        if (this.alarm.timer <= 0) {
+          this.alarm.active = false;
         }
       }
 
@@ -263,6 +291,7 @@ class Game {
     this.renderer.drawDrones(this.drones);
     this.renderer.drawPlayer(this.player);
     this.renderer.drawParticles(this.particles);
+    this.renderer.drawAlarm(this.alarm);
 
     const repairedCount = this.machines.filter((m) => m.repaired).length;
     this.renderer.drawHUD(

@@ -393,6 +393,29 @@ class Renderer {
     ctx.restore();
   }
 
+  drawAlarm(alarm) {
+    if (!alarm || !alarm.active) return;
+    const ctx = this.ctx;
+    const pulse = (Math.sin(performance.now() * 0.015) + 1) * 0.5;
+
+    ctx.save();
+    // Expanding pulse ring at alarm location
+    ctx.strokeStyle = `rgba(239, 68, 68, ${0.35 + pulse * 0.45})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(alarm.x, alarm.y, 24 + pulse * 36, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Flashing alarm banner below HUD
+    ctx.fillStyle = `rgba(220, 38, 38, ${0.45 + pulse * 0.35})`;
+    ctx.fillRect(this.width / 2 - 140, 48, 280, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`⚠ ALARM ACTIVE — WORKERS INVESTIGATING`, this.width / 2, 63);
+    ctx.restore();
+  }
+
   drawParticles(particles) {
     const ctx = this.ctx;
     ctx.save();
