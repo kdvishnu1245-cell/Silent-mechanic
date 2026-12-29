@@ -2,6 +2,41 @@
  * Game entities: Player, PatrolDrone, Machine, and Particle.
  */
 
+function segmentIntersectsRect(x1, y1, x2, y2, rect) {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+
+  const p = [-dx, dx, -dy, dy];
+  const q = [x1 - rect.x, rect.x + rect.w - x1, y1 - rect.y, rect.y + rect.h - y1];
+
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) {
+      if (q[i] < 0) return false;
+    } else {
+      const t = q[i] / p[i];
+      if (p[i] < 0) {
+        if (t > t1) return false;
+        if (t > t0) t0 = t;
+      } else {
+        if (t < t0) return false;
+        if (t < t1) t1 = t;
+      }
+    }
+  }
+  return t0 <= t1;
+}
+
+function hasLineOfSight(x1, y1, x2, y2, blockers) {
+  for (const b of blockers) {
+    if (segmentIntersectsRect(x1, y1, x2, y2, b)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function resolveCircleWallCollision(entity, walls) {
   for (const w of walls) {
     const closestX = Math.max(w.x, Math.min(entity.x, w.x + w.w));
@@ -163,7 +198,7 @@ class PatrolDrone {
     }
   }
 
-  canDetectPlayer(player, dt = 0.016) {
+  canDetectPlayer(player, dt = 0.016, blockers = []) {
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy);
@@ -180,13 +215,13 @@ class PatrolDrone {
       noticed = true;
     }
 
-    // Vision cone check
+    // Vision cone check (blocked by walls and obstacles)
     if (dist <= this.visionRange) {
       const angleToPlayer = Math.atan2(dy, dx);
       let diff = angleToPlayer - this.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) <= this.visionHalfAngle) {
+      if (Math.abs(diff) <= this.visionHalfAngle && hasLineOfSight(this.x, this.y, player.x, player.y, blockers)) {
         noticed = true;
       }
     }

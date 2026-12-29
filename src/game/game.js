@@ -137,7 +137,7 @@ class Game {
       const solidWalls = [...this.walls, ...this.obstacles];
       for (const d of this.drones) {
         d.update(dt, this.player, solidWalls);
-        if (d.canDetectPlayer(this.player, dt)) {
+        if (d.canDetectPlayer(this.player, dt, solidWalls)) {
           this.state = 'GAME_OVER';
           return;
         }
