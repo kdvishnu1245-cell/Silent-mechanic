@@ -24,11 +24,14 @@ const LEVELS = [
       { x: 720, y: 90, w: 28, h: 240 }
     ],
     obstacles: [
-      // Crates & workbenches with generous paths around them
+      // Crates, workbenches & factory equipment with accessible paths
       { x: 95, y: 260, w: 56, h: 44, type: 'crate' },
+      { x: 110, y: 380, w: 44, h: 44, type: 'crate' },
       { x: 310, y: 270, w: 64, h: 36, type: 'workbench' },
+      { x: 520, y: 240, w: 68, h: 42, type: 'workbench' },
       { x: 550, y: 450, w: 60, h: 46, type: 'crate' },
-      { x: 810, y: 210, w: 54, h: 54, type: 'boiler' }
+      { x: 810, y: 210, w: 54, h: 54, type: 'boiler' },
+      { x: 760, y: 380, w: 48, h: 48, type: 'crate' }
     ],
     machines: [
       { x: 130, y: 140, repairTime: 2.0, label: 'Boiler Valve' },
