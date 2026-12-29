@@ -143,12 +143,13 @@ class Renderer {
       ctx.arc(m.x, m.y, m.size * 0.22, 0, Math.PI * 2);
       ctx.fill();
 
-      // Repair progress bar
+      // Repair progress bar + percentage
       if (!m.repaired && m.progress > 0) {
-        const barW = 46;
-        const barH = 6;
+        const barW = 52;
+        const barH = 7;
         const bx = m.x - barW / 2;
-        const by = m.y - m.size / 2 - 14;
+        const by = m.y - m.size / 2 - 16;
+        const pct = Math.min(100, Math.round((m.progress / m.repairTime) * 100));
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(bx, by, barW, barH);
         ctx.fillStyle = '#38bdf8';
@@ -156,16 +157,29 @@ class Renderer {
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 1;
         ctx.strokeRect(bx, by, barW, barH);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 10px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${pct}%`, m.x, by - 4);
       }
 
-      // Interaction prompt
+      // Interaction range ring & prompt when close enough
       if (!m.repaired && player) {
         const dist = Math.hypot(player.x - m.x, player.y - m.y);
         if (dist <= m.interactRadius) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.interactRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
           ctx.fillStyle = '#e2e8f0';
           ctx.font = 'bold 11px Segoe UI, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('HOLD [E] / [SPACE] TO REPAIR', m.x, m.y + m.size / 2 + 16);
+          ctx.fillText('HOLD [E] TO REPAIR', m.x, m.y + m.size / 2 + 16);
         }
       }
       ctx.restore();
