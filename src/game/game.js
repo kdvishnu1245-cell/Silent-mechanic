@@ -11,7 +11,9 @@ class Game {
     this.currentLevelIndex = 0;
 
     this.player = null;
+    this.floorZones = [];
     this.walls = [];
+    this.obstacles = [];
     this.machines = [];
     this.drones = [];
     this.particles = [];
@@ -44,7 +46,9 @@ class Game {
     const data = LEVELS[index];
 
     this.player = new Player(data.playerStart.x, data.playerStart.y);
+    this.floorZones = (data.floorZones || []).map((z) => ({ ...z }));
     this.walls = data.walls.map((w) => ({ ...w }));
+    this.obstacles = (data.obstacles || []).map((o) => ({ ...o }));
     this.machines = data.machines.map((m) => new Machine(m.x, m.y, m.repairTime));
     this.drones = data.drones.map(
       (d) => new PatrolDrone(d.waypoints, d.speed, d.visionRange)
@@ -98,7 +102,7 @@ class Game {
         return;
       }
 
-      this.player.update(dt, this.input, this.walls, {
+      this.player.update(dt, this.input, [...this.walls, ...this.obstacles], {
         width: this.canvas.width,
         height: this.canvas.height
       });
@@ -205,8 +209,10 @@ class Game {
 
     // Draw active level
     this.renderer.clear('#111622');
+    this.renderer.drawFloorZones(this.floorZones);
     this.renderer.drawBlueprintGrid(40);
     this.renderer.drawWalls(this.walls);
+    this.renderer.drawObstacles(this.obstacles);
     this.renderer.drawMachines(this.machines, this.player);
     this.renderer.drawDrones(this.drones);
     this.renderer.drawPlayer(this.player);

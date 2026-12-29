@@ -35,6 +35,75 @@ class Renderer {
     ctx.restore();
   }
 
+  drawFloorZones(zones) {
+    if (!zones || zones.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    for (const z of zones) {
+      if (z.type === 'concrete') {
+        ctx.fillStyle = '#151c2c';
+        ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.strokeStyle = '#253147';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(z.x, z.y, z.w, z.h);
+      } else if (z.type === 'walkway') {
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+        ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(z.x, z.y, z.w, z.h);
+        ctx.setLineDash([]);
+      } else if (z.type === 'pad') {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(z.x, z.y, z.w, z.h);
+      }
+    }
+    ctx.restore();
+  }
+
+  drawObstacles(obstacles) {
+    if (!obstacles || obstacles.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    for (const o of obstacles) {
+      if (o.type === 'crate') {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(o.x, o.y, o.w, o.h);
+        // Cross brace
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(o.x + o.w, o.y + o.h);
+        ctx.stroke();
+      } else if (o.type === 'workbench') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(o.x, o.y, o.w, o.h);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(o.x + 6, o.y + 6, o.w - 12, 6);
+      } else if (o.type === 'boiler') {
+        ctx.fillStyle = '#3f2e21';
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(o.x, o.y, o.w, o.h);
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.arc(o.x + o.w / 2, o.y + o.h / 2, Math.min(o.w, o.h) * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   drawWalls(walls) {
     const ctx = this.ctx;
     ctx.save();

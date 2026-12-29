@@ -6,12 +6,30 @@ const LEVELS = [
     id: 1,
     name: 'The Boiler Room',
     playerStart: { x: 80, y: 520 },
+    floorZones: [
+      { x: 20, y: 56, w: 920, h: 524, type: 'concrete' },
+      { x: 50, y: 480, w: 140, h: 80, type: 'walkway' },
+      { x: 250, y: 90, w: 160, h: 450, type: 'walkway' },
+      { x: 90, y: 100, w: 80, h: 80, type: 'pad' },
+      { x: 520, y: 250, w: 80, h: 80, type: 'pad' },
+      { x: 800, y: 450, w: 80, h: 80, type: 'pad' }
+    ],
     walls: [
-      { x: 220, y: 120, w: 30, h: 240 },
-      { x: 220, y: 440, w: 30, h: 110 },
-      { x: 460, y: 180, w: 180, h: 30 },
-      { x: 460, y: 360, w: 30, h: 170 },
-      { x: 720, y: 100, w: 30, h: 260 }
+      // Left bay divider with wide top & middle-bottom passages
+      { x: 210, y: 140, w: 28, h: 210 },
+      { x: 210, y: 430, w: 28, h: 120 },
+      // Central boiler room partition
+      { x: 440, y: 160, w: 210, h: 28 },
+      { x: 440, y: 360, w: 28, h: 160 },
+      // Right turbine bay wall
+      { x: 720, y: 90, w: 28, h: 240 }
+    ],
+    obstacles: [
+      // Crates & workbenches with generous paths around them
+      { x: 95, y: 260, w: 56, h: 44, type: 'crate' },
+      { x: 310, y: 270, w: 64, h: 36, type: 'workbench' },
+      { x: 550, y: 450, w: 60, h: 46, type: 'crate' },
+      { x: 810, y: 210, w: 54, h: 54, type: 'boiler' }
     ],
     machines: [
       { x: 130, y: 140, repairTime: 1.8 },
@@ -21,18 +39,18 @@ const LEVELS = [
     drones: [
       {
         waypoints: [
-          { x: 350, y: 120 },
-          { x: 350, y: 500 }
+          { x: 340, y: 110 },
+          { x: 340, y: 510 }
         ],
         speed: 95,
         visionRange: 160
       },
       {
         waypoints: [
-          { x: 620, y: 120 },
-          { x: 850, y: 120 },
-          { x: 850, y: 380 },
-          { x: 620, y: 380 }
+          { x: 610, y: 110 },
+          { x: 880, y: 110 },
+          { x: 880, y: 380 },
+          { x: 610, y: 380 }
         ],
         speed: 105,
         visionRange: 165
