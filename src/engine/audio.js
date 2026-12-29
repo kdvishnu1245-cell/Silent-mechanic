@@ -7,7 +7,18 @@ class AudioManager {
     this.ctx = null;
     this.musicInterval = null;
     this.musicPlaying = false;
+    this.muted = false;
     this.step = 0;
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.muted) {
+      this.stopMusic();
+    } else {
+      this.startMusic();
+    }
+    return this.muted;
   }
 
   init() {
@@ -23,7 +34,7 @@ class AudioManager {
   }
 
   playTone(freq, duration, type = 'sine', volume = 0.08, slideTo = null) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.muted) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -44,6 +55,7 @@ class AudioManager {
   }
 
   startMusic() {
+    if (this.muted) return;
     this.init();
     if (this.musicPlaying || !this.ctx) return;
     this.musicPlaying = true;

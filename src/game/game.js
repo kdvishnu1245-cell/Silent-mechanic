@@ -27,8 +27,22 @@ class Game {
     this.particles = [];
 
     this.menuButtons = [
-      { id: 'play_l1', label: 'PLAY LEVEL 1: THE BOILER ROOM', x: 290, y: 260, w: 380, h: 48 },
-      { id: 'play_l2', label: 'PLAY LEVEL 2: THE CLOCKWORK VAULT', x: 290, y: 325, w: 380, h: 48 }
+      { id: 'play', label: 'PLAY GAME', x: 320, y: 250, w: 320, h: 48 },
+      { id: 'level_select', label: 'LEVEL SELECT', x: 320, y: 312, w: 320, h: 48 },
+      { id: 'sound', label: 'SOUND: ON', x: 320, y: 374, w: 320, h: 48 }
+    ];
+
+    this.levelSelectButtons = [
+      { id: 'play_l1', label: 'LEVEL 1: THE BOILER ROOM', x: 290, y: 245, w: 380, h: 48 },
+      { id: 'play_l2', label: 'LEVEL 2: THE CLOCKWORK VAULT', x: 290, y: 310, w: 380, h: 48 },
+      { id: 'back', label: 'BACK TO MENU', x: 350, y: 385, w: 260, h: 44 }
+    ];
+
+    this.pauseButtons = [
+      { id: 'resume', label: 'RESUME', x: 340, y: 200, w: 280, h: 46 },
+      { id: 'restart', label: 'RESTART LEVEL', x: 340, y: 260, w: 280, h: 46 },
+      { id: 'sound', label: 'SOUND: ON', x: 340, y: 320, w: 280, h: 46 },
+      { id: 'menu', label: 'MAIN MENU', x: 340, y: 380, w: 280, h: 46 }
     ];
 
     this.lastTime = 0;
@@ -118,24 +132,58 @@ class Game {
     }
   }
 
+  syncSoundLabels() {
+    const label = this.audio.muted ? 'SOUND: OFF' : 'SOUND: ON';
+    this.menuButtons.find((b) => b.id === 'sound').label = label;
+    this.pauseButtons.find((b) => b.id === 'sound').label = label;
+  }
+
+  getClickedButton(buttons, click) {
+    if (!click) return null;
+    return buttons.find(
+      (btn) =>
+        click.x >= btn.x &&
+        click.x <= btn.x + btn.w &&
+        click.y >= btn.y &&
+        click.y <= btn.y + btn.h
+    ) || null;
+  }
+
+  getHoveredButtonId(buttons) {
+    const mx = this.input.mouse.x;
+    const my = this.input.mouse.y;
+    const hit = buttons.find(
+      (btn) => mx >= btn.x && mx <= btn.x + btn.w && my >= btn.y && my <= btn.y + btn.h
+    );
+    return hit ? hit.id : null;
+  }
+
   update(dt) {
     if (this.state === 'MENU') {
-      const click = this.input.consumeClick();
-      if (click) {
-        for (const btn of this.menuButtons) {
-          if (
-            click.x >= btn.x &&
-            click.x <= btn.x + btn.w &&
-            click.y >= btn.y &&
-            click.y <= btn.y + btn.h
-          ) {
-            if (btn.id === 'play_l1') this.loadLevel(0);
-            if (btn.id === 'play_l2') this.loadLevel(1);
-          }
+      const btn = this.getClickedButton(this.menuButtons, this.input.consumeClick());
+      if (btn) {
+        if (btn.id === 'play') this.loadLevel(0);
+        if (btn.id === 'level_select') this.state = 'LEVEL_SELECT';
+        if (btn.id === 'sound') {
+          this.audio.toggleMute();
+          this.syncSoundLabels();
         }
       }
       if (this.input.wasPressed('Enter') || this.input.wasPressed('Space')) {
         this.loadLevel(0);
+      }
+      return;
+    }
+
+    if (this.state === 'LEVEL_SELECT') {
+      const btn = this.getClickedButton(this.levelSelectButtons, this.input.consumeClick());
+      if (btn) {
+        if (btn.id === 'play_l1') this.loadLevel(0);
+        if (btn.id === 'play_l2') this.loadLevel(1);
+        if (btn.id === 'back') this.state = 'MENU';
+      }
+      if (this.input.wasPressed('Escape')) {
+        this.state = 'MENU';
       }
       return;
     }
@@ -271,6 +319,16 @@ class Game {
     }
 
     if (this.state === 'PAUSED') {
+      const btn = this.getClickedButton(this.pauseButtons, this.input.consumeClick());
+      if (btn) {
+        if (btn.id === 'resume') this.state = 'PLAYING';
+        if (btn.id === 'restart') this.loadLevel(this.currentLevelIndex);
+        if (btn.id === 'sound') {
+          this.audio.toggleMute();
+          this.syncSoundLabels();
+        }
+        if (btn.id === 'menu') this.state = 'MENU';
+      }
       if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
         this.state = 'PLAYING';
       } else if (this.input.wasPressed('KeyM')) {
@@ -304,16 +362,14 @@ class Game {
 
   render() {
     if (this.state === 'MENU') {
-      const mx = this.input.mouse.x;
-      const my = this.input.mouse.y;
-      let hoveredId = null;
-      for (const btn of this.menuButtons) {
-        if (mx >= btn.x && mx <= btn.x + btn.w && my >= btn.y && my <= btn.y + btn.h) {
-          hoveredId = btn.id;
-          break;
-        }
-      }
-      this.renderer.drawMainMenu(this.menuButtons, hoveredId);
+      this.renderer.drawMainMenu(this.menuButtons, this.getHoveredButtonId(this.menuButtons));
+      return;
+    }
+    if (this.state === 'LEVEL_SELECT') {
+      this.renderer.drawLevelSelect(
+        this.levelSelectButtons,
+        this.getHoveredButtonId(this.levelSelectButtons)
+      );
       return;
     }
 
@@ -355,11 +411,9 @@ class Game {
     );
 
     if (this.state === 'PAUSED') {
-      this.renderer.drawOverlay(
-        'PAUSED',
-        'Take a breath, mechanic.',
-        'Press [ESC] to Resume  |  Press [M] for Main Menu',
-        '#38bdf8'
+      this.renderer.drawPauseMenu(
+        this.pauseButtons,
+        this.getHoveredButtonId(this.pauseButtons)
       );
     } else if (this.state === 'LEVEL_COMPLETE') {
       this.renderer.drawOverlay(

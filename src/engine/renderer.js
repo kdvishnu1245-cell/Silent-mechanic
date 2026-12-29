@@ -565,6 +565,22 @@ class Renderer {
     ctx.restore();
   }
 
+  drawButton(btn, hovered) {
+    const ctx = this.ctx;
+    ctx.fillStyle = hovered ? '#1e3a5f' : '#162032';
+    ctx.strokeStyle = hovered ? '#38bdf8' : '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = hovered ? '#ffffff' : '#cbd5e1';
+    ctx.font = 'bold 17px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2 + 6);
+  }
+
   drawMainMenu(buttons, hoveredButtonId) {
     const ctx = this.ctx;
     this.clear('#0b101b');
@@ -581,30 +597,56 @@ class Renderer {
     ctx.font = '16px Segoe UI, sans-serif';
     ctx.fillText('Repair the machinery. Stay unseen. Keep it quiet.', this.width / 2, 205);
 
-    // Buttons
     for (const btn of buttons) {
-      const hovered = btn.id === hoveredButtonId;
-      ctx.fillStyle = hovered ? '#1e3a5f' : '#162032';
-      ctx.strokeStyle = hovered ? '#38bdf8' : '#334155';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = hovered ? '#ffffff' : '#cbd5e1';
-      ctx.font = 'bold 18px Segoe UI, sans-serif';
-      ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2 + 6);
+      this.drawButton(btn, btn.id === hoveredButtonId);
     }
 
     // Controls footer
     ctx.fillStyle = '#64748b';
     ctx.font = '13px Segoe UI, sans-serif';
     ctx.fillText(
-      'Controls: WASD / Arrows to Move  |  Hold SHIFT to Sneak  |  Hold E or SPACE to Repair  |  ESC to Pause',
+      'Controls: WASD / Arrows to Move  |  Hold SHIFT to Sneak  |  Hold E to Repair  |  ESC to Pause',
       this.width / 2,
       this.height - 40
     );
+    ctx.restore();
+  }
+
+  drawLevelSelect(buttons, hoveredButtonId) {
+    const ctx = this.ctx;
+    this.clear('#0b101b');
+    this.drawBlueprintGrid(40);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 40px Segoe UI, sans-serif';
+    ctx.fillText('SELECT LEVEL', this.width / 2, 150);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '15px Segoe UI, sans-serif';
+    ctx.fillText('Choose a facility to infiltrate and repair.', this.width / 2, 188);
+
+    for (const btn of buttons) {
+      this.drawButton(btn, btn.id === hoveredButtonId);
+    }
+    ctx.restore();
+  }
+
+  drawPauseMenu(buttons, hoveredButtonId) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.82)';
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 40px Segoe UI, sans-serif';
+    ctx.fillText('PAUSED', this.width / 2, 155);
+
+    for (const btn of buttons) {
+      this.drawButton(btn, btn.id === hoveredButtonId);
+    }
     ctx.restore();
   }
 
