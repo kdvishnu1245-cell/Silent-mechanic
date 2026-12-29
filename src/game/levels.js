@@ -37,6 +37,9 @@ const LEVELS = [
       { x: 130, y: 140, repairTime: 2.0, label: 'Boiler Valve' },
       { x: 840, y: 490, repairTime: 2.2, label: 'Turbine Core' }
     ],
+    cameras: [
+      { x: 210, y: 140, baseAngle: Math.PI, sweepRange: Math.PI * 0.55, sweepSpeed: 1.1, visionRange: 155 }
+    ],
     drones: [
       {
         waypoints: [
@@ -101,6 +104,10 @@ const LEVELS = [
       { x: 290, y: 120, repairTime: 2.0, label: 'North Gear' },
       { x: 290, y: 500, repairTime: 2.4, label: 'South Dynamo' },
       { x: 840, y: 300, repairTime: 2.8, label: 'Vault Core' }
+    ],
+    cameras: [
+      { x: 380, y: 180, baseAngle: Math.PI * 0.75, sweepRange: Math.PI * 0.5, sweepSpeed: 1.2, visionRange: 160 },
+      { x: 680, y: 345, baseAngle: 0, sweepRange: Math.PI * 0.6, sweepSpeed: 1.35, visionRange: 175 }
     ],
     drones: [
       {

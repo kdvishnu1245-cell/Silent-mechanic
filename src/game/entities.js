@@ -265,3 +265,43 @@ class PatrolDrone {
     return dist <= this.radius + player.radius;
   }
 }
+
+class SecurityCamera {
+  constructor(x, y, baseAngle = 0, sweepRange = Math.PI / 2, sweepSpeed = 1.2, visionRange = 170) {
+    this.x = x;
+    this.y = y;
+    this.baseAngle = baseAngle;
+    this.sweepRange = sweepRange;
+    this.sweepSpeed = sweepSpeed;
+    this.visionRange = visionRange;
+    this.visionHalfAngle = Math.PI / 7;
+    this.time = 0;
+    this.angle = baseAngle;
+    this.alerted = false;
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.angle = this.baseAngle + Math.sin(this.time * this.sweepSpeed) * (this.sweepRange / 2);
+  }
+
+  canDetectPlayer(player, blockers = []) {
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= this.visionRange) {
+      const angleToPlayer = Math.atan2(dy, dx);
+      let diff = angleToPlayer - this.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) <= this.visionHalfAngle && hasLineOfSight(this.x, this.y, player.x, player.y, blockers)) {
+        this.alerted = true;
+        return true;
+      }
+    }
+
+    this.alerted = false;
+    return false;
+  }
+}

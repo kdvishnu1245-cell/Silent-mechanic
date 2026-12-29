@@ -186,6 +186,38 @@ class Renderer {
     }
   }
 
+  drawCameras(cameras) {
+    if (!cameras || cameras.length === 0) return;
+    const ctx = this.ctx;
+    for (const c of cameras) {
+      ctx.save();
+
+      // Visible detection cone
+      ctx.fillStyle = c.alerted ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.arc(c.x, c.y, c.visionRange, c.angle - c.visionHalfAngle, c.angle + c.visionHalfAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Camera mount & lens
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = c.alerted ? '#ef4444' : '#38bdf8';
+      ctx.fillRect(4, -3, 8, 6);
+
+      ctx.restore();
+    }
+  }
+
   drawDrones(drones) {
     const ctx = this.ctx;
     for (const d of drones) {

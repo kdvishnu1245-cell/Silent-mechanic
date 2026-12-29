@@ -16,6 +16,7 @@ class Game {
     this.obstacles = [];
     this.machines = [];
     this.drones = [];
+    this.cameras = [];
     this.particles = [];
 
     this.menuButtons = [
@@ -56,6 +57,9 @@ class Game {
     });
     this.drones = data.drones.map(
       (d) => new PatrolDrone(d.waypoints, d.speed, d.visionRange)
+    );
+    this.cameras = (data.cameras || []).map(
+      (c) => new SecurityCamera(c.x, c.y, c.baseAngle, c.sweepRange, c.sweepSpeed, c.visionRange)
     );
     this.particles = [];
     this.state = 'PLAYING';
@@ -143,6 +147,15 @@ class Game {
         }
       }
 
+      // Rotating security cameras
+      for (const c of this.cameras) {
+        c.update(dt);
+        if (c.canDetectPlayer(this.player, solidWalls)) {
+          this.state = 'GAME_OVER';
+          return;
+        }
+      }
+
       // Update particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
@@ -219,6 +232,7 @@ class Game {
     this.renderer.drawWalls(this.walls);
     this.renderer.drawObstacles(this.obstacles);
     this.renderer.drawMachines(this.machines, this.player);
+    this.renderer.drawCameras(this.cameras);
     this.renderer.drawDrones(this.drones);
     this.renderer.drawPlayer(this.player);
     this.renderer.drawParticles(this.particles);
