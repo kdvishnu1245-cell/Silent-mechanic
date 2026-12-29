@@ -8,10 +8,11 @@ class Game {
     this.input = input;
     this.audio = new AudioManager();
 
-    this.state = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER, VICTORY
+    this.state = 'MENU'; // MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER, VICTORY
     this.currentLevelIndex = 0;
     this.score = 0;
     this.elapsedTime = 0;
+    this.saveData = this.loadProgress();
 
     this.player = null;
     this.floorZones = [];
@@ -27,9 +28,10 @@ class Game {
     this.particles = [];
 
     this.menuButtons = [
-      { id: 'play', label: 'PLAY GAME', x: 320, y: 250, w: 320, h: 48 },
-      { id: 'level_select', label: 'LEVEL SELECT', x: 320, y: 312, w: 320, h: 48 },
-      { id: 'sound', label: 'SOUND: ON', x: 320, y: 374, w: 320, h: 48 }
+      { id: 'continue', label: 'CONTINUE', x: 320, y: 230, w: 320, h: 46 },
+      { id: 'play', label: 'NEW GAME', x: 320, y: 288, w: 320, h: 46 },
+      { id: 'level_select', label: 'LEVEL SELECT', x: 320, y: 346, w: 320, h: 46 },
+      { id: 'sound', label: 'SOUND: ON', x: 320, y: 404, w: 320, h: 46 }
     ];
 
     this.levelSelectButtons = [
@@ -46,6 +48,37 @@ class Game {
     ];
 
     this.lastTime = 0;
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem('silent_mechanic_save');
+      if (raw) {
+        return JSON.parse(raw);
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return { unlockedLevel: 0, completedLevels: [], bestScores: {} };
+  }
+
+  saveProgress(levelIndex, score) {
+    if (!this.saveData.completedLevels.includes(levelIndex)) {
+      this.saveData.completedLevels.push(levelIndex);
+    }
+    this.saveData.unlockedLevel = Math.max(
+      this.saveData.unlockedLevel,
+      Math.min(LEVELS.length - 1, levelIndex + 1)
+    );
+    const prevBest = this.saveData.bestScores[levelIndex] || 0;
+    if (score > prevBest) {
+      this.saveData.bestScores[levelIndex] = score;
+    }
+    try {
+      localStorage.setItem('silent_mechanic_save', JSON.stringify(this.saveData));
+    } catch (e) {
+      // Ignore storage errors
+    }
   }
 
   start() {
@@ -162,6 +195,7 @@ class Game {
     if (this.state === 'MENU') {
       const btn = this.getClickedButton(this.menuButtons, this.input.consumeClick());
       if (btn) {
+        if (btn.id === 'continue') this.loadLevel(this.saveData.unlockedLevel || 0);
         if (btn.id === 'play') this.loadLevel(0);
         if (btn.id === 'level_select') this.state = 'LEVEL_SELECT';
         if (btn.id === 'sound') {
@@ -309,6 +343,7 @@ class Game {
       // Check level completion
       if (this.machines.every((m) => m.repaired)) {
         this.score += 500;
+        this.saveProgress(this.currentLevelIndex, this.score);
         if (this.currentLevelIndex + 1 < LEVELS.length) {
           this.state = 'LEVEL_COMPLETE';
         } else {
