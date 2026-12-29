@@ -458,12 +458,23 @@ class Renderer {
     ctx.restore();
   }
 
-  drawHUD(levelIndex, totalLevels, levelName, repairedCount, totalMachines, player, machines = []) {
+  drawHUD(
+    levelIndex,
+    totalLevels,
+    levelName,
+    repairedCount,
+    totalMachines,
+    player,
+    machines = [],
+    score = 0,
+    elapsedTime = 0,
+    detectionStatus = 'CLEAR'
+  ) {
     const ctx = this.ctx;
     ctx.save();
 
     // Top bar background
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
     ctx.fillRect(0, 0, this.width, 44);
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 1;
@@ -472,10 +483,17 @@ class Renderer {
     ctx.lineTo(this.width, 44);
     ctx.stroke();
 
+    // Left: Level, Timer & Score
+    const mins = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+    const secs = Math.floor(elapsedTime % 60).toString().padStart(2, '0');
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`LVL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 14, 27);
+    ctx.fillText(`LVL ${levelIndex + 1}/${totalLevels}: ${levelName.toUpperCase()}`, 14, 17);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.fillText(`TIME ${mins}:${secs}  |  SCORE ${score}`, 14, 34);
 
     // Overall objective + completed/remaining + individual machine progress bars
     const centerX = this.width / 2;
@@ -514,14 +532,23 @@ class Renderer {
       }
     }
 
-    // Stealth status
+    // Right: Detection status & Stealth mode
     ctx.textAlign = 'right';
+    ctx.fillStyle =
+      detectionStatus === 'ALARM!'
+        ? '#ef4444'
+        : detectionStatus === 'SUSPICIOUS'
+          ? '#f59e0b'
+          : '#34d399';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    ctx.fillText(`STATUS: ${detectionStatus}`, this.width - 14, 17);
+
     ctx.fillStyle = player.sneaking ? '#38bdf8' : '#94a3b8';
-    ctx.font = '12px Segoe UI, sans-serif';
+    ctx.font = '11px Segoe UI, sans-serif';
     ctx.fillText(
       player.sneaking ? 'SILENT [SHIFT]' : 'NORMAL (SHIFT: SNEAK)',
       this.width - 14,
-      27
+      34
     );
 
     ctx.restore();

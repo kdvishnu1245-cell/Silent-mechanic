@@ -9,6 +9,8 @@ class Game {
 
     this.state = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER, VICTORY
     this.currentLevelIndex = 0;
+    this.score = 0;
+    this.elapsedTime = 0;
 
     this.player = null;
     this.floorZones = [];
@@ -48,6 +50,10 @@ class Game {
 
   loadLevel(index) {
     this.currentLevelIndex = index;
+    if (index === 0) {
+      this.score = 0;
+      this.elapsedTime = 0;
+    }
     const data = LEVELS[index];
 
     this.player = new Player(data.playerStart.x, data.playerStart.y);
@@ -137,6 +143,8 @@ class Game {
         return;
       }
 
+      this.elapsedTime += dt;
+
       this.player.update(dt, this.input, [...this.walls, ...this.obstacles], {
         width: this.canvas.width,
         height: this.canvas.height
@@ -171,9 +179,11 @@ class Game {
             if (m.currentStage >= m.stages) {
               m.progress = m.repairTime;
               m.repaired = true;
+              this.score += 300;
               this.spawnSparkParticles(m.x, m.y, '#34d399', 16);
             } else {
               m.progress = 0;
+              this.score += 150;
               this.spawnSparkParticles(m.x, m.y, '#38bdf8', 10);
             }
           }
@@ -242,6 +252,7 @@ class Game {
 
       // Check level completion
       if (this.machines.every((m) => m.repaired)) {
+        this.score += 500;
         if (this.currentLevelIndex + 1 < LEVELS.length) {
           this.state = 'LEVEL_COMPLETE';
         } else {
@@ -315,6 +326,13 @@ class Game {
     this.renderer.drawAlarm(this.alarm);
 
     const repairedCount = this.machines.filter((m) => m.repaired).length;
+    const maxAlert = this.drones.reduce((max, d) => Math.max(max, d.alertLevel), 0);
+    const detectionStatus = this.alarm.active
+      ? 'ALARM!'
+      : maxAlert > 0.1
+        ? 'SUSPICIOUS'
+        : 'CLEAR';
+
     this.renderer.drawHUD(
       this.currentLevelIndex,
       LEVELS.length,
@@ -322,7 +340,10 @@ class Game {
       repairedCount,
       this.machines.length,
       this.player,
-      this.machines
+      this.machines,
+      this.score,
+      this.elapsedTime,
+      detectionStatus
     );
 
     if (this.state === 'PAUSED') {
