@@ -109,6 +109,14 @@ const LEVELS = [
       { x: 380, y: 180, baseAngle: Math.PI * 0.75, sweepRange: Math.PI * 0.5, sweepSpeed: 1.2, visionRange: 160 },
       { x: 680, y: 345, baseAngle: 0, sweepRange: Math.PI * 0.6, sweepSpeed: 1.35, visionRange: 175 }
     ],
+    hazardZones: [
+      { x: 420, y: 215, w: 120, h: 36, label: 'HIGH VOLTAGE' },
+      { x: 420, y: 345, w: 120, h: 36, label: 'STEAM VENT' }
+    ],
+    movingMachinery: [
+      { x: 605, y: 120, w: 46, h: 46, endX: 605, endY: 250, speed: 95 },
+      { x: 750, y: 240, w: 44, h: 44, endX: 750, endY: 340, speed: 85 }
+    ],
     drones: [
       {
         waypoints: [

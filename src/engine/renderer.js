@@ -186,6 +186,47 @@ class Renderer {
     }
   }
 
+  drawHazardZones(hazards) {
+    if (!hazards || hazards.length === 0) return;
+    const ctx = this.ctx;
+    const pulse = 0.45 + Math.sin(performance.now() * 0.008) * 0.25;
+    ctx.save();
+    for (const h of hazards) {
+      ctx.fillStyle = `rgba(239, 68, 68, ${pulse * 0.35})`;
+      ctx.fillRect(h.x, h.y, h.w, h.h);
+      ctx.strokeStyle = `rgba(239, 68, 68, ${0.6 + pulse * 0.4})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(h.x, h.y, h.w, h.h);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`⚠ ${h.label || 'DANGER'}`, h.x + h.w / 2, h.y + h.h / 2 + 4);
+    }
+    ctx.restore();
+  }
+
+  drawMovingMachinery(machinery) {
+    if (!machinery || machinery.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    for (const m of machinery) {
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(m.x, m.y, m.w, m.h);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 14px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠', m.x + m.w / 2, m.y + m.h / 2 + 5);
+    }
+    ctx.restore();
+  }
+
   drawCameras(cameras) {
     if (!cameras || cameras.length === 0) return;
     const ctx = this.ctx;

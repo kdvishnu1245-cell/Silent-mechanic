@@ -305,3 +305,41 @@ class SecurityCamera {
     return false;
   }
 }
+
+class MovingMachinery {
+  constructor(x, y, w, h, endX, endY, speed = 80) {
+    this.startX = x;
+    this.startY = y;
+    this.x = x;
+    this.y = y;
+    this.w = w;
+    this.h = h;
+    this.endX = endX;
+    this.endY = endY;
+    this.speed = speed;
+    this.t = 0;
+    this.dir = 1;
+  }
+
+  update(dt) {
+    const totalDist = Math.hypot(this.endX - this.startX, this.endY - this.startY) || 1;
+    this.t += (this.speed / totalDist) * dt * this.dir;
+    if (this.t >= 1) {
+      this.t = 1;
+      this.dir = -1;
+    } else if (this.t <= 0) {
+      this.t = 0;
+      this.dir = 1;
+    }
+    this.x = this.startX + (this.endX - this.startX) * this.t;
+    this.y = this.startY + (this.endY - this.startY) * this.t;
+  }
+
+  collidesWithPlayer(player) {
+    const closestX = Math.max(this.x, Math.min(player.x, this.x + this.w));
+    const closestY = Math.max(this.y, Math.min(player.y, this.y + this.h));
+    const dx = player.x - closestX;
+    const dy = player.y - closestY;
+    return dx * dx + dy * dy < player.radius * player.radius;
+  }
+}

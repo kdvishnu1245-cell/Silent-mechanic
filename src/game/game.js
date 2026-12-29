@@ -17,6 +17,8 @@ class Game {
     this.machines = [];
     this.drones = [];
     this.cameras = [];
+    this.hazardZones = [];
+    this.movingMachinery = [];
     this.particles = [];
 
     this.menuButtons = [
@@ -60,6 +62,10 @@ class Game {
     );
     this.cameras = (data.cameras || []).map(
       (c) => new SecurityCamera(c.x, c.y, c.baseAngle, c.sweepRange, c.sweepSpeed, c.visionRange)
+    );
+    this.hazardZones = (data.hazardZones || []).map((h) => ({ ...h }));
+    this.movingMachinery = (data.movingMachinery || []).map(
+      (m) => new MovingMachinery(m.x, m.y, m.w, m.h, m.endX, m.endY, m.speed)
     );
     this.particles = [];
     this.state = 'PLAYING';
@@ -156,6 +162,25 @@ class Game {
         }
       }
 
+      // Moving machinery & dangerous floors collision
+      for (const m of this.movingMachinery) {
+        m.update(dt);
+        if (m.collidesWithPlayer(this.player)) {
+          this.state = 'GAME_OVER';
+          return;
+        }
+      }
+      for (const h of this.hazardZones) {
+        const closestX = Math.max(h.x, Math.min(this.player.x, h.x + h.w));
+        const closestY = Math.max(h.y, Math.min(this.player.y, h.y + h.h));
+        const dx = this.player.x - closestX;
+        const dy = this.player.y - closestY;
+        if (dx * dx + dy * dy < this.player.radius * this.player.radius) {
+          this.state = 'GAME_OVER';
+          return;
+        }
+      }
+
       // Update particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
@@ -228,9 +253,11 @@ class Game {
     // Draw active level
     this.renderer.clear('#111622');
     this.renderer.drawFloorZones(this.floorZones);
+    this.renderer.drawHazardZones(this.hazardZones);
     this.renderer.drawBlueprintGrid(40);
     this.renderer.drawWalls(this.walls);
     this.renderer.drawObstacles(this.obstacles);
+    this.renderer.drawMovingMachinery(this.movingMachinery);
     this.renderer.drawMachines(this.machines, this.player);
     this.renderer.drawCameras(this.cameras);
     this.renderer.drawDrones(this.drones);
