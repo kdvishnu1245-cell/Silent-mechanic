@@ -23,11 +23,17 @@ class Player {
   constructor(x, y) {
     this.x = x;
     this.y = y;
+    this.vx = 0;
+    this.vy = 0;
     this.radius = 14;
     this.angle = 0;
-    this.normalSpeed = 190;
-    this.sneakSpeed = 105;
+    this.normalSpeed = 200;
+    this.sneakSpeed = 110;
+    this.accel = 14;
     this.sneaking = false;
+    this.isMoving = false;
+    this.isRepairing = false;
+    this.animTime = 0;
     this.noiseRadius = 0;
   }
 
@@ -41,18 +47,43 @@ class Player {
     if (input.isDown('KeyD') || input.isDown('ArrowRight')) dx += 1;
 
     this.sneaking = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
-    const moving = dx !== 0 || dy !== 0;
+    const hasInput = dx !== 0 || dy !== 0;
 
-    if (moving) {
+    let targetVx = 0;
+    let targetVy = 0;
+
+    if (hasInput) {
       const len = Math.hypot(dx, dy);
       dx /= len;
       dy /= len;
       const speed = this.sneaking ? this.sneakSpeed : this.normalSpeed;
-      this.x += dx * speed * dt;
-      this.y += dy * speed * dt;
-      this.angle = Math.atan2(dy, dx);
-      this.noiseRadius = this.sneaking ? 32 : 85;
+      targetVx = dx * speed;
+      targetVy = dy * speed;
+
+      // Smoothly rotate toward movement direction
+      const targetAngle = Math.atan2(dy, dx);
+      let diff = targetAngle - this.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.angle += diff * Math.min(1, 14 * dt);
+    }
+
+    // Smooth acceleration & deceleration
+    const blend = Math.min(1, this.accel * dt);
+    this.vx += (targetVx - this.vx) * blend;
+    this.vy += (targetVy - this.vy) * blend;
+
+    const currentSpeed = Math.hypot(this.vx, this.vy);
+    this.isMoving = currentSpeed > 8;
+
+    if (this.isMoving) {
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.animTime += dt * (this.sneaking ? 7 : 12);
+      this.noiseRadius = this.sneaking ? 32 : Math.min(85, (currentSpeed / this.normalSpeed) * 85);
     } else {
+      this.vx = 0;
+      this.vy = 0;
       this.noiseRadius = 0;
     }
 

@@ -149,27 +149,56 @@ class Renderer {
       ctx.setLineDash([]);
     }
 
-    // Player body
-    ctx.fillStyle = player.sneaking ? '#38bdf8' : '#e2e8f0';
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.angle);
+
+    // Subtle crouch scale when sneaking
+    const scale = player.sneaking ? 0.88 : 1.0;
+    ctx.scale(scale, scale);
+
+    // Walking feet animation
+    const stride = player.isMoving ? Math.sin(player.animTime) * 6 : 0;
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.ellipse(stride, -8, 5, 3.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-stride, 8, 5, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Mechanic overalls / torso
+    ctx.fillStyle = player.sneaking ? '#0284c7' : '#2563eb';
+    ctx.beginPath();
+    ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Wrench / facing indicator
-    ctx.fillStyle = '#0ea5e9';
+    // Wrench in right hand (swings when repairing, sways when walking)
+    const wrenchSwing = player.isRepairing
+      ? Math.sin(performance.now() * 0.02) * 0.6
+      : (player.isMoving ? Math.sin(player.animTime) * 0.18 : 0);
+    ctx.save();
+    ctx.translate(6, 10);
+    ctx.rotate(wrenchSwing);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, -2, 13, 4);
     ctx.beginPath();
-    ctx.arc(
-      player.x + Math.cos(player.angle) * (player.radius * 0.55),
-      player.y + Math.sin(player.angle) * (player.radius * 0.55),
-      4,
-      0,
-      Math.PI * 2
-    );
+    ctx.arc(13, 0, 4, 0.5, Math.PI * 2 - 0.5);
     ctx.fill();
+    ctx.restore();
+
+    // Mechanic hard hat / cap
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(1, 0, player.radius * 0.68, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Cap visor
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(5, -6, 7, 12);
 
     ctx.restore();
   }

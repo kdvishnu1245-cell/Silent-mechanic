@@ -105,10 +105,12 @@ class Game {
 
       // Machine repair logic
       const repairingInput = this.input.isDown('KeyE') || this.input.isDown('Space');
+      this.player.isRepairing = false;
       for (const m of this.machines) {
         if (m.repaired) continue;
         const dist = Math.hypot(this.player.x - m.x, this.player.y - m.y);
         if (repairingInput && dist <= m.interactRadius) {
+          this.player.isRepairing = true;
           m.progress += dt;
           if (Math.random() < 0.25) {
             this.spawnSparkParticles(m.x, m.y, '#fbbf24', 1);
