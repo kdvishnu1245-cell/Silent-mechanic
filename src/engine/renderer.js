@@ -186,6 +186,34 @@ class Renderer {
     }
   }
 
+  drawHidingSpots(spots, player) {
+    if (!spots || spots.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    for (const s of spots) {
+      const inside =
+        player &&
+        player.x >= s.x &&
+        player.x <= s.x + s.w &&
+        player.y >= s.y &&
+        player.y <= s.y + s.h;
+
+      ctx.fillStyle = inside ? 'rgba(16, 185, 129, 0.22)' : 'rgba(15, 23, 42, 0.65)';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = inside ? '#34d399' : '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = inside ? '#34d399' : '#64748b';
+      ctx.font = 'bold 9px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(inside ? 'HIDDEN' : 'COVER', s.x + s.w / 2, s.y + s.h / 2 + 3);
+    }
+    ctx.restore();
+  }
+
   drawHazardZones(hazards) {
     if (!hazards || hazards.length === 0) return;
     const ctx = this.ctx;

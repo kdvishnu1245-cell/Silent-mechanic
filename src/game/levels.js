@@ -33,6 +33,11 @@ const LEVELS = [
       { x: 810, y: 210, w: 54, h: 54, type: 'boiler' },
       { x: 760, y: 380, w: 48, h: 48, type: 'crate' }
     ],
+    hidingSpots: [
+      { x: 45, y: 255, w: 45, h: 54 },
+      { x: 545, y: 500, w: 70, h: 42 },
+      { x: 870, y: 210, w: 46, h: 54 }
+    ],
     machines: [
       { x: 130, y: 140, repairTime: 2.0, label: 'Boiler Valve' },
       { x: 840, y: 490, repairTime: 2.2, label: 'Turbine Core' }
@@ -99,6 +104,12 @@ const LEVELS = [
       { x: 455, y: 455, w: 54, h: 54, type: 'boiler' },
       { x: 745, y: 175, w: 48, h: 48, type: 'crate' },
       { x: 745, y: 385, w: 48, h: 48, type: 'crate' }
+    ],
+    hidingSpots: [
+      { x: 42, y: 148, w: 48, h: 48 },
+      { x: 42, y: 428, w: 48, h: 48 },
+      { x: 455, y: 515, w: 54, h: 42 },
+      { x: 800, y: 175, w: 48, h: 48 }
     ],
     machines: [
       { x: 290, y: 120, repairTime: 2.0, label: 'North Gear' },

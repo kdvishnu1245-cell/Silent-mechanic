@@ -14,6 +14,7 @@ class Game {
     this.floorZones = [];
     this.walls = [];
     this.obstacles = [];
+    this.hidingSpots = [];
     this.machines = [];
     this.drones = [];
     this.cameras = [];
@@ -53,6 +54,7 @@ class Game {
     this.floorZones = (data.floorZones || []).map((z) => ({ ...z }));
     this.walls = data.walls.map((w) => ({ ...w }));
     this.obstacles = (data.obstacles || []).map((o) => ({ ...o }));
+    this.hidingSpots = (data.hidingSpots || []).map((s) => ({ ...s }));
     this.machines = data.machines.map((m) => {
       const machine = new Machine(m.x, m.y, m.repairTime);
       machine.label = m.label || null;
@@ -139,6 +141,18 @@ class Game {
         width: this.canvas.width,
         height: this.canvas.height
       });
+
+      // Silence footsteps when inside a designated hiding spot
+      const inHidingSpot = this.hidingSpots.some(
+        (s) =>
+          this.player.x >= s.x &&
+          this.player.x <= s.x + s.w &&
+          this.player.y >= s.y &&
+          this.player.y <= s.y + s.h
+      );
+      if (inHidingSpot) {
+        this.player.noiseRadius = 0;
+      }
 
       // Machine repair logic (hold E within interactRadius)
       const repairingInput = this.input.isDown('KeyE');
@@ -281,6 +295,7 @@ class Game {
     // Draw active level
     this.renderer.clear('#111622');
     this.renderer.drawFloorZones(this.floorZones);
+    this.renderer.drawHidingSpots(this.hidingSpots, this.player);
     this.renderer.drawHazardZones(this.hazardZones);
     this.renderer.drawBlueprintGrid(40);
     this.renderer.drawWalls(this.walls);
