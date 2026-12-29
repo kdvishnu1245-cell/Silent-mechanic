@@ -62,19 +62,47 @@ const LEVELS = [
     id: 2,
     name: 'The Clockwork Vault',
     playerStart: { x: 70, y: 320 },
+    floorZones: [
+      { x: 20, y: 56, w: 920, h: 524, type: 'concrete' },
+      // Multi-room walkways
+      { x: 45, y: 275, w: 135, h: 90, type: 'walkway' },
+      { x: 215, y: 90, w: 155, h: 460, type: 'walkway' },
+      { x: 370, y: 255, w: 220, h: 90, type: 'walkway' },
+      { x: 590, y: 90, w: 120, h: 460, type: 'walkway' },
+      { x: 710, y: 120, w: 200, h: 380, type: 'walkway' },
+      // Machine pads
+      { x: 250, y: 80, w: 80, h: 80, type: 'pad' },
+      { x: 250, y: 460, w: 80, h: 80, type: 'pad' },
+      { x: 440, y: 260, w: 80, h: 80, type: 'pad' },
+      { x: 800, y: 260, w: 80, h: 80, type: 'pad' }
+    ],
     walls: [
-      { x: 180, y: 80, w: 30, h: 180 },
-      { x: 180, y: 360, w: 30, h: 180 },
-      { x: 380, y: 180, w: 200, h: 30 },
-      { x: 380, y: 390, w: 200, h: 30 },
-      { x: 680, y: 90, w: 30, h: 170 },
-      { x: 680, y: 340, w: 30, h: 170 }
+      // West Entry Bay -> North & South rooms
+      { x: 180, y: 80, w: 28, h: 170 },
+      { x: 180, y: 370, w: 28, h: 170 },
+      // Central Vault corridor walls
+      { x: 380, y: 180, w: 200, h: 28 },
+      { x: 380, y: 390, w: 200, h: 28 },
+      // East Control Room dividers
+      { x: 680, y: 90, w: 28, h: 165 },
+      { x: 680, y: 345, w: 28, h: 165 }
+    ],
+    obstacles: [
+      // Designated hiding locations & factory equipment
+      { x: 95, y: 150, w: 50, h: 44, type: 'crate' },
+      { x: 95, y: 430, w: 50, h: 44, type: 'crate' },
+      { x: 255, y: 210, w: 56, h: 38, type: 'workbench' },
+      { x: 255, y: 370, w: 56, h: 38, type: 'workbench' },
+      { x: 455, y: 105, w: 54, h: 54, type: 'boiler' },
+      { x: 455, y: 455, w: 54, h: 54, type: 'boiler' },
+      { x: 745, y: 175, w: 48, h: 48, type: 'crate' },
+      { x: 745, y: 385, w: 48, h: 48, type: 'crate' }
     ],
     machines: [
-      { x: 290, y: 120, repairTime: 2.0 },
-      { x: 290, y: 500, repairTime: 2.0 },
-      { x: 480, y: 300, repairTime: 2.4 },
-      { x: 840, y: 300, repairTime: 2.5 }
+      { x: 290, y: 120, repairTime: 2.0, label: 'North Gear' },
+      { x: 290, y: 500, repairTime: 2.0, label: 'South Dynamo' },
+      { x: 480, y: 300, repairTime: 2.4, label: 'Central Relay' },
+      { x: 840, y: 300, repairTime: 2.5, label: 'Vault Core' }
     ],
     drones: [
       {
